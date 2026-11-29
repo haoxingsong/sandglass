@@ -5,7 +5,9 @@ import io.github.haoxingsong.sandglass.model.TimerState;
 import io.github.haoxingsong.sandglass.util.TimeFormat;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
+import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
+import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -83,10 +85,25 @@ public final class TimerCard extends StackPane {
 
         getChildren().addAll(body, glow);
 
-        setOnMouseEntered(event -> animateScale(1.012));
-        setOnMouseExited(event -> animateScale(1.0));
+        setOnMouseEntered(event -> animateHover(true));
+        setOnMouseExited(event -> animateHover(false));
 
         refreshAll();
+        playEntrance();
+    }
+
+    private void playEntrance() {
+        setOpacity(0);
+        setTranslateY(12);
+
+        FadeTransition fade = new FadeTransition(Duration.millis(260), this);
+        fade.setToValue(1);
+
+        TranslateTransition rise = new TranslateTransition(Duration.millis(260), this);
+        rise.setToY(0);
+        rise.setInterpolator(Interpolator.EASE_OUT);
+
+        new ParallelTransition(fade, rise).play();
     }
 
     private HBox buildHeader() {
@@ -246,12 +263,19 @@ public final class TimerCard extends StackPane {
         glow.setOpacity(0);
     }
 
-    private void animateScale(double target) {
-        ScaleTransition transition = new ScaleTransition(Duration.millis(150), this);
-        transition.setToX(target);
-        transition.setToY(target);
-        transition.setInterpolator(Interpolator.EASE_OUT);
-        transition.play();
+    private void animateHover(boolean hovered) {
+        double scale = hovered ? 1.012 : 1.0;
+
+        ScaleTransition zoom = new ScaleTransition(Duration.millis(150), this);
+        zoom.setToX(scale);
+        zoom.setToY(scale);
+        zoom.setInterpolator(Interpolator.EASE_OUT);
+
+        TranslateTransition lift = new TranslateTransition(Duration.millis(150), this);
+        lift.setToY(hovered ? -3 : 0);
+        lift.setInterpolator(Interpolator.EASE_OUT);
+
+        new ParallelTransition(zoom, lift).play();
     }
 
     public CountdownTimer timer() {

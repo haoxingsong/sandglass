@@ -179,6 +179,7 @@
 
 .card:hover {
     -fx-border-color: -sand-border-strong;
+    -fx-effect: dropshadow(gaussian, -sand-shadow, 32, 0.2, 0, 14);
 }
 
 .card-name {
