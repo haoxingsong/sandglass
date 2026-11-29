@@ -36,8 +36,10 @@ public final class SandglassApp extends Application {
         primaryStage.setScene(scene);
         primaryStage.setTitle("Sandglass · 时之砂");
         primaryStage.getIcons().addAll(
+                new Image(resource("/io/github/haoxingsong/sandglass/images/app-32.png")),
                 new Image(resource("/io/github/haoxingsong/sandglass/images/app-64.png")),
-                new Image(resource("/io/github/haoxingsong/sandglass/images/app-128.png")));
+                new Image(resource("/io/github/haoxingsong/sandglass/images/app-128.png")),
+                new Image(resource("/io/github/haoxingsong/sandglass/images/app-256.png")));
         primaryStage.setMinWidth(880);
         primaryStage.setMinHeight(560);
         primaryStage.show();

@@ -41,6 +41,7 @@ jpackage --type app-image `
   --main-jar sandglass.jar `
   --main-class io.github.haoxingsong.sandglass.Launcher `
   --dest target\dist `
+  --icon src\main\resources\io\github\haoxingsong\sandglass\images\app.ico `
   --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported `
   --java-options "-Dfile.encoding=UTF-8"
 ```
@@ -78,6 +79,7 @@ jpackage --type msi `
   --main-jar sandglass.jar `
   --main-class io.github.haoxingsong.sandglass.Launcher `
   --dest target\installer `
+  --icon src\main\resources\io\github\haoxingsong\sandglass\images\app.ico `
   --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported `
   --java-options "-Dfile.encoding=UTF-8" `
   --win-dir-chooser `
