@@ -78,10 +78,7 @@ public final class FocusView extends VBox {
         timeLabel.getStyleClass().add("focus-time");
         totalLabel.getStyleClass().add("focus-total");
 
-        Label hint = new Label("沙漏每漏完一次自动翻转，直到倒计时结束");
-        hint.getStyleClass().add("focus-hint");
-
-        VBox center = new VBox(4, hourglass, timeLabel, totalLabel, hint);
+        VBox center = new VBox(4, hourglass, timeLabel, totalLabel);
         center.getStyleClass().add("focus-center");
         center.setAlignment(Pos.CENTER);
         VBox.setVgrow(center, Priority.ALWAYS);
