@@ -253,19 +253,6 @@ public final class HourglassView extends Pane {
         gc.setFill(glassFill);
         gc.fill();
 
-        // 玻璃内阴影（裁剪到玻璃内部后描边）
-        gc.save();
-        traceGlass(gc);
-        gc.clip();
-        traceGlass(gc);
-        gc.setStroke(glassShadow);
-        gc.setLineWidth(10);
-        gc.stroke();
-        gc.setGlobalAlpha(0.45);
-        gc.setLineWidth(4);
-        gc.stroke();
-        gc.restore();
-
         // 沙子（整体裁剪在玻璃轮廓内）
         gc.save();
         traceGlass(gc);
@@ -276,6 +263,19 @@ public final class HourglassView extends Pane {
         gc.setFill(sandSurfacePaint);
         gc.fillOval(62, topSurface - 5, 136, 11);
         gc.fillOval(62, bottomSurface - 5, 136, 11);
+        gc.restore();
+
+        // 玻璃内阴影（覆盖在沙子上，模拟玻璃壁厚度）
+        gc.save();
+        traceGlass(gc);
+        gc.clip();
+        traceGlass(gc);
+        gc.setStroke(glassShadow);
+        gc.setLineWidth(10);
+        gc.stroke();
+        gc.setGlobalAlpha(0.45);
+        gc.setLineWidth(4);
+        gc.stroke();
         gc.restore();
 
         // 细沙流
@@ -383,12 +383,12 @@ public final class HourglassView extends Pane {
         gc.beginPath();
         gc.moveTo(50, 24);
         gc.lineTo(210, 24);
-        gc.bezierCurveTo(198, 92, 156, 146, 151, 154);
-        gc.lineTo(151, 166);
+        gc.bezierCurveTo(198, 92, 156, 146, 141, 154);
+        gc.lineTo(141, 166);
         gc.bezierCurveTo(156, 174, 198, 228, 210, 296);
         gc.lineTo(50, 296);
-        gc.bezierCurveTo(62, 228, 104, 174, 129, 166);
-        gc.lineTo(129, 154);
+        gc.bezierCurveTo(62, 228, 104, 174, 119, 166);
+        gc.lineTo(119, 154);
         gc.bezierCurveTo(104, 146, 62, 92, 50, 24);
         gc.closePath();
     }
