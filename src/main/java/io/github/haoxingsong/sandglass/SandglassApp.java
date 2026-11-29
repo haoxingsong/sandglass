@@ -18,12 +18,13 @@ import java.util.Objects;
 public final class SandglassApp extends Application {
 
     private Stage stage;
+    private MainView view;
 
     @Override
     public void start(Stage primaryStage) {
         this.stage = primaryStage;
 
-        MainView view = new MainView(primaryStage);
+        view = new MainView(primaryStage);
         Rectangle2D visual = Screen.getPrimary().getVisualBounds();
         double width = Math.min(1180, Math.max(900, visual.getWidth() - 80));
         double height = Math.min(780, Math.max(560, visual.getHeight() - 80));
@@ -46,7 +47,9 @@ public final class SandglassApp extends Application {
 
     @Override
     public void stop() {
-        // 资源释放将在后续里程碑接入
+        if (view != null) {
+            view.dispose();
+        }
     }
 
     public static void main(String[] args) {

@@ -1,12 +1,9 @@
 package io.github.haoxingsong.sandglass.ui;
 
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.HBox;
 import javafx.util.Duration;
 
 import java.net.URL;
@@ -72,16 +69,5 @@ public final class UiSupport {
         tooltip.setShowDelay(Duration.millis(380));
         tooltip.setStyle(TOOLTIP_STYLE);
         control.setTooltip(tooltip);
-    }
-
-    public static HBox chip(String text, String styleClass) {
-        Label label = new Label(text);
-        label.getStyleClass().add("chip");
-        if (styleClass != null) {
-            label.getStyleClass().add(styleClass);
-        }
-        HBox box = new HBox(label);
-        box.setAlignment(Pos.CENTER_LEFT);
-        return box;
     }
 }

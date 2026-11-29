@@ -164,3 +164,280 @@
     -fx-font-size: 11.5px;
     -fx-text-fill: -sand-text-faint;
 }
+
+/* ============================================================
+   倒计时卡片
+   ============================================================ */
+.card {
+    -fx-background-color: -sand-surface;
+    -fx-background-radius: 20;
+    -fx-border-color: -sand-border;
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, -sand-shadow, 26, 0.15, 0, 10);
+}
+
+.card:hover {
+    -fx-border-color: -sand-border-strong;
+}
+
+.card-name {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sand-text;
+}
+
+.chip {
+    -fx-font-size: 10.5px;
+    -fx-padding: 3 9 3 9;
+    -fx-background-radius: 20;
+    -fx-background-color: -sand-chip;
+    -fx-text-fill: -sand-text-dim;
+}
+
+.chip-running {
+    -fx-background-color: -sand-accent-soft;
+    -fx-text-fill: -sand-accent;
+}
+
+.chip-paused {
+    -fx-background-color: -sand-hover;
+    -fx-text-fill: -sand-text-dim;
+}
+
+.chip-finished {
+    -fx-background-color: -sand-danger-soft;
+    -fx-text-fill: -sand-danger;
+}
+
+.time-label {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 33px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sand-text;
+}
+
+.time-paused {
+    -fx-text-fill: -sand-text-dim;
+}
+
+.time-finished {
+    -fx-text-fill: -sand-danger;
+}
+
+.time-sub {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 11px;
+    -fx-text-fill: -sand-text-faint;
+}
+
+.ring-track {
+    -fx-fill: transparent;
+    -fx-stroke: -sand-track;
+    -fx-stroke-width: 9;
+    -fx-stroke-line-cap: round;
+}
+
+.ring-progress {
+    -fx-fill: transparent;
+    -fx-stroke: -sand-accent;
+    -fx-stroke-width: 9;
+    -fx-stroke-line-cap: round;
+}
+
+.ring-progress-paused {
+    -fx-stroke: -sand-text-faint;
+}
+
+.ring-progress-finished {
+    -fx-stroke: -sand-danger;
+}
+
+.card-edit {
+    -fx-padding: 5;
+}
+
+.card-primary {
+    -fx-background-color: -sand-accent-soft;
+    -fx-text-fill: -sand-accent;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 11;
+    -fx-graphic-text-gap: 6;
+}
+
+.card-primary:hover {
+    -fx-background-color: linear-gradient(to bottom right, -sand-accent, -sand-accent-2);
+    -fx-text-fill: -sand-on-accent;
+}
+
+.card-primary .svg-icon {
+    -fx-fill: -sand-accent;
+}
+
+.card-primary:hover .svg-icon {
+    -fx-fill: -sand-on-accent;
+}
+
+.action-button {
+    -fx-background-color: -sand-chip;
+    -fx-padding: 9;
+    -fx-background-radius: 11;
+}
+
+.action-button:hover {
+    -fx-background-color: -sand-hover-strong;
+}
+
+.danger-action:hover {
+    -fx-background-color: -sand-danger-soft;
+}
+
+.danger-action:hover .svg-icon {
+    -fx-fill: -sand-danger;
+}
+
+.card-glow {
+    -fx-background-color: -sand-danger-soft;
+    -fx-background-radius: 20;
+    -fx-border-color: -sand-danger;
+    -fx-border-radius: 20;
+    -fx-border-width: 1.5;
+}
+
+/* ============================================================
+   对话框
+   ============================================================ */
+.dialog-root {
+    -fx-background-color: transparent;
+}
+
+.dialog-surface {
+    -fx-background-color: -sand-surface;
+    -fx-background-radius: 18;
+    -fx-border-color: -sand-border;
+    -fx-border-radius: 18;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, -sand-shadow, 36, 0.2, 0, 12);
+}
+
+.dialog-header {
+    -fx-padding: 18 16 10 22;
+    -fx-alignment: center-left;
+}
+
+.dialog-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sand-text;
+}
+
+.dialog-body {
+    -fx-padding: 6 22 4 22;
+}
+
+.dialog-footer {
+    -fx-padding: 14 22 20 22;
+    -fx-alignment: center-right;
+}
+
+.dialog-message {
+    -fx-text-fill: -sand-text-dim;
+    -fx-font-size: 13px;
+}
+
+.field-label {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -sand-text-dim;
+}
+
+.text-field {
+    -fx-background-color: -sand-input;
+    -fx-background-radius: 10;
+    -fx-border-color: -sand-border;
+    -fx-border-radius: 10;
+    -fx-text-fill: -sand-text;
+    -fx-prompt-text-fill: -sand-text-faint;
+    -fx-padding: 9 12 9 12;
+    -fx-font-size: 13px;
+}
+
+.text-field:focused {
+    -fx-border-color: -sand-accent;
+}
+
+.ghost-button {
+    -fx-background-color: -sand-chip;
+    -fx-text-fill: -sand-text-dim;
+    -fx-padding: 9 16 9 16;
+    -fx-background-radius: 10;
+    -fx-font-size: 12.5px;
+}
+
+.ghost-button:hover {
+    -fx-background-color: -sand-hover-strong;
+    -fx-text-fill: -sand-text;
+}
+
+.danger-button {
+    -fx-background-color: -sand-danger;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-padding: 9 18 9 18;
+    -fx-background-radius: 10;
+    -fx-font-size: 12.5px;
+}
+
+.danger-button:hover {
+    -fx-opacity: 0.9;
+}
+
+.form-error {
+    -fx-text-fill: -sand-danger;
+    -fx-font-size: 11.5px;
+}
+
+.preset-chip {
+    -fx-background-color: -sand-chip;
+    -fx-text-fill: -sand-text-dim;
+    -fx-background-radius: 20;
+    -fx-padding: 4 11 4 11;
+    -fx-font-size: 11px;
+}
+
+.preset-chip:hover {
+    -fx-background-color: -sand-accent-soft;
+    -fx-text-fill: -sand-accent;
+}
+
+.unit-label {
+    -fx-text-fill: -sand-text-faint;
+    -fx-font-size: 11.5px;
+}
+
+.time-spinner {
+    -fx-background-color: -sand-input;
+    -fx-background-radius: 10;
+    -fx-border-color: -sand-border;
+    -fx-border-radius: 10;
+}
+
+.time-spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 7 8 7 8;
+    -fx-alignment: center;
+    -fx-font-family: "Consolas";
+    -fx-font-size: 14px;
+}
+
+.time-spinner .increment-arrow-button,
+.time-spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+}
+
+.time-spinner .increment-arrow,
+.time-spinner .decrement-arrow {
+    -fx-background-color: -sand-text-dim;
+}
