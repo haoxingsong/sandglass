@@ -18,7 +18,20 @@
 
 ## 截图
 
-> 运行截图将在 M7 文档完善阶段补充到 `docs/screenshots/`。
+| 浅色主题 | 深色主题 |
+| --- | --- |
+| ![浅色主题](docs/screenshots/main-light.png) | ![深色主题](docs/screenshots/main-dark.png) |
+
+| 设置面板 | 新建 / 编辑倒计时 |
+| --- | --- |
+| ![设置面板](docs/screenshots/settings-light.png) | ![编辑倒计时](docs/screenshots/timer-editor.png) |
+
+## 使用
+
+1. 点击右上角“新建倒计时”，填写名称与时长，可即时试听提示音。
+2. 卡片上的按钮可开始 / 暂停 / 继续 / 重置，铅笔图标编辑，垃圾桶图标删除。
+3. 关闭窗口默认最小化到系统托盘，计时继续；双击托盘图标或使用托盘菜单恢复窗口。
+4. “设置”中可切换深浅主题、修改关闭窗口行为，以及导入 / 试听 / 删除提示音。
 
 ## 构建与运行
 
@@ -31,13 +44,15 @@ mvn javafx:run
 # 单元测试
 mvn test
 
-# 打包可执行目录（jpackage）
+# 完整校验（编译 + 测试）
+mvn verify
+
+# 打包可执行目录
 mvn package
-jpackage --type app-image --name Sandglass --input target/app --main-jar sandglass.jar ^
-         --main-class io.github.haoxingsong.sandglass.Launcher --dest target/dist
 ```
 
-详细打包说明将在 M7 文档完善阶段补充到 `docs/PACKAGING.md`。
+打包为 Windows 绿色版或安装包的完整步骤（jpackage 参数、WiX 缺失时的退化方案）见
+[打包指南](docs/PACKAGING.md)。
 
 ## 数据存储
 
@@ -54,7 +69,7 @@ jpackage --type app-image --name Sandglass --input target/app --main-jar sandgla
 - [x] M4 提示音（内置 + 导入 + 试听）与结束通知
 - [x] M5 系统托盘 + 设置
 - [x] M6 深浅主题 + 视觉打磨
-- [ ] M7 jpackage 打包 + 文档完善
+- [x] M7 jpackage 打包 + 文档完善
 
 ## 许可证
 
