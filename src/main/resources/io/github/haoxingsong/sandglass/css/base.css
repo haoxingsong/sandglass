@@ -522,3 +522,79 @@
 .ringing-bar .svg-icon {
     -fx-fill: -sand-accent;
 }
+
+/* ============================================================
+   设置面板
+   ============================================================ */
+.settings-section {
+    -fx-padding: 0 0 12 0;
+    -fx-border-color: transparent transparent -sand-border transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.section-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sand-text-dim;
+}
+
+.setting-hint {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -sand-text-faint;
+}
+
+.sound-row {
+    -fx-background-color: -sand-surface-2;
+    -fx-background-radius: 10;
+    -fx-padding: 8 10 8 12;
+}
+
+.sound-name {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -sand-text;
+}
+
+.badge {
+    -fx-font-size: 10px;
+    -fx-padding: 2 7 2 7;
+    -fx-background-radius: 20;
+}
+
+.badge-builtin {
+    -fx-background-color: -sand-chip;
+    -fx-text-fill: -sand-text-faint;
+}
+
+.badge-custom {
+    -fx-background-color: -sand-accent-soft;
+    -fx-text-fill: -sand-accent;
+}
+
+.radio-button {
+    -fx-text-fill: -sand-text;
+    -fx-font-size: 12.5px;
+    -fx-cursor: hand;
+}
+
+.radio-button .radio {
+    -fx-background-color: -sand-input;
+    -fx-border-color: -sand-border-strong;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 20;
+    -fx-padding: 3;
+}
+
+.radio-button:selected .radio {
+    -fx-border-color: -sand-accent;
+    -fx-background-color: -sand-accent-soft;
+}
+
+.radio-button .dot {
+    -fx-background-color: transparent;
+}
+
+.radio-button:selected .dot {
+    -fx-background-color: -sand-accent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 20;
+}

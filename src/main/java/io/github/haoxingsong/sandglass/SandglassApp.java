@@ -3,6 +3,7 @@ package io.github.haoxingsong.sandglass;
 import io.github.haoxingsong.sandglass.ui.MainView;
 import io.github.haoxingsong.sandglass.ui.ThemeManager;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
@@ -21,6 +22,8 @@ public final class SandglassApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
+        // 关闭窗口只隐藏到托盘，不能因为最后一个窗口隐藏就退出 JavaFX。
+        Platform.setImplicitExit(false);
         this.stage = primaryStage;
 
         view = new MainView(primaryStage);

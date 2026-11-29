@@ -52,7 +52,7 @@ jpackage --type app-image --name Sandglass --input target/app --main-jar sandgla
 - [x] M2 倒计时核心（创建 / 计时 / 暂停 / 重置 / 多实例并行）
 - [x] M3 持久化 + 模板管理
 - [x] M4 提示音（内置 + 导入 + 试听）与结束通知
-- [ ] M5 系统托盘 + 设置
+- [x] M5 系统托盘 + 设置
 - [ ] M6 深浅主题 + 视觉打磨
 - [ ] M7 jpackage 打包 + 文档完善
 

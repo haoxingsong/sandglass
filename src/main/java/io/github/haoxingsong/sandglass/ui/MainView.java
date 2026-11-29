@@ -2,6 +2,7 @@ package io.github.haoxingsong.sandglass.ui;
 
 import io.github.haoxingsong.sandglass.model.AppData;
 import io.github.haoxingsong.sandglass.model.AppSettings;
+import io.github.haoxingsong.sandglass.model.CloseBehavior;
 import io.github.haoxingsong.sandglass.model.CountdownTimer;
 import io.github.haoxingsong.sandglass.model.Theme;
 import io.github.haoxingsong.sandglass.model.TimerRecord;
@@ -82,7 +83,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
                 Platform.runLater(() -> MessageDialog.show(stage, theme, "提示音", message)));
         this.trayService = new TrayService(
                 () -> Platform.runLater(this::showWindow),
-                () -> Platform.runLater(Platform::exit));
+                () -> Platform.runLater(this::requestExit));
 
         getStyleClass().add("app-root");
 
@@ -106,6 +107,15 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         setTop(buildHeader());
         setCenter(content);
         setBottom(buildBottom());
+
+        stage.setOnCloseRequest(event -> {
+            event.consume();
+            if (settings.closeBehavior() == CloseBehavior.MINIMIZE_TO_TRAY) {
+                minimizeToTray();
+            } else {
+                requestExit();
+            }
+        });
 
         engine.addListener(new TimerEngine.Listener() {
             @Override
@@ -341,17 +351,56 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     }
 
     private void toggleTheme() {
-        theme = theme.toggled();
-        settings = settings.withTheme(theme);
+        applyTheme(theme.toggled());
+    }
+
+    private void applyTheme(Theme newTheme) {
+        if (newTheme == theme) {
+            return;
+        }
+        theme = newTheme;
         if (getScene() != null) {
             ThemeManager.apply(getScene(), theme);
         }
         themeButton.setGraphic(Icons.of(theme == Theme.DARK ? Icons.MOON : Icons.SUN, 17));
+        settings = settings.withTheme(theme);
         persist();
     }
 
     private void requestSettings() {
-        // 设置面板在 M5 实现
+        SettingsDialog.show(stage, theme, settings, soundLibrary, soundService, this::showSoundError,
+                this::applyTheme,
+                behavior -> {
+                    settings = settings.withCloseBehavior(behavior);
+                    persist();
+                },
+                this::persist,
+                storage.dataDir().toString());
+    }
+
+    private long runningCount() {
+        return timers.stream().filter(timer -> timer.state() == TimerState.RUNNING).count();
+    }
+
+    private void minimizeToTray() {
+        if (trayService.isInstalled()) {
+            stage.hide();
+            trayService.notifyInfo("Sandglass 已在后台运行，倒计时继续。");
+        } else {
+            stage.setIconified(true);
+        }
+    }
+
+    private void requestExit() {
+        long running = runningCount();
+        if (running == 0) {
+            Platform.exit();
+            return;
+        }
+        showWindow();
+        ConfirmDialog.show(stage, theme, "退出 Sandglass",
+                "还有 " + running + " 个倒计时正在运行。退出后会保存当前进度，下次启动时以暂停状态恢复。",
+                "退出", Platform::exit);
     }
 
     private void scheduleAutoSave() {

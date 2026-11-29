@@ -26,7 +26,7 @@ public class ModalDialog {
     private final Stage owner;
     private final Stage stage = new Stage();
     private final Scene scene;
-    private final VBox body = new VBox(16);
+    private final VBox body = new VBox(14);
     private final HBox footer = new HBox(10);
 
     private double dragOffsetX;
@@ -65,7 +65,7 @@ public class ModalDialog {
 
         StackPane root = new StackPane(surface);
         root.getStyleClass().add("dialog-root");
-        root.setPadding(new Insets(40));
+        root.setPadding(new Insets(30));
 
         scene = new Scene(root);
         scene.setFill(Color.TRANSPARENT);
