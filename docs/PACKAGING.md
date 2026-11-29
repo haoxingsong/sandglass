@@ -69,12 +69,30 @@ java.lang.NoClassDefFoundError: sun/misc/Unsafe
 
 ## 3. 生成安装包（需要 WiX）
 
-安装 WiX 后，将 `--type app-image` 换成 `--type msi`（或 `--type exe`），并补充安装器参数：
+### 3.1 准备 WiX Toolset 3.x
+
+jpackage（JDK 17）只支持 WiX Toolset 3.x，不支持 WiX 4/5。可用便携版，无需管理员安装：
+
+```powershell
+$dest = "$env:TEMP\wix314"
+Invoke-WebRequest `
+  -Uri "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip" `
+  -OutFile "$env:TEMP\wix314-binaries.zip" -UseBasicParsing
+Expand-Archive "$env:TEMP\wix314-binaries.zip" -DestinationPath $dest -Force
+# 便携包里 candle.exe / light.exe 位于解压根目录
+$env:PATH = "$dest;$env:PATH"
+```
+
+`candle.exe -?` 能输出版本信息即安装就绪。
+
+### 3.2 生成 MSI
 
 ```powershell
 jpackage --type msi `
   --name Sandglass `
   --app-version 1.0.0 `
+  --vendor "haoxingsong" `
+  --description "Sandglass 时之砂 - 现代 JavaFX 桌面倒计时应用" `
   --input target\app `
   --main-jar sandglass.jar `
   --main-class io.github.haoxingsong.sandglass.Launcher `
@@ -88,9 +106,10 @@ jpackage --type msi `
   --win-menu-group Sandglass
 ```
 
-> **本机验证说明**：当前开发环境未安装 WiX（`candle.exe` / `light.exe` 不在 `PATH` 中），因此
-> `.msi` / `.exe` 安装包无法生成。已验证的是 `app-image` 绿色版：`target/dist/Sandglass/Sandglass.exe`
-> 可正常启动、加载持久化数据并显示系统托盘图标。安装 WiX 后按上述命令即可产出安装包。
+> **已验证**：本机构建产出 `target/installer/Sandglass-1.0.0.msi`（约 39 MB），
+> 通过 Windows Installer 读取到 `ProductName = Sandglass`、`ProductVersion = 1.0.0`。
+> 安装包未做代码签名，Windows SmartScreen 可能提示“未知发布者”。
+> 绿色版 `target/dist/Sandglass/Sandglass.exe` 同样已验证可启动、加载持久化数据并显示托盘图标。
 
 ## 提示音格式
 
@@ -115,6 +134,6 @@ jpackage --type msi `
 | --- | --- |
 | 启动报 `JavaFX runtime components are missing` | 确保 `--main-class` 使用 `Launcher`，且 `app/lib` 中包含 JavaFX 依赖 |
 | 启动报 `NoClassDefFoundError: sun/misc/Unsafe` | `--add-modules` 中补上 `jdk.unsupported` |
-| `jpackage` 报 WiX 相关错误 | 安装 WiX Toolset 3.x 并确保其 `bin` 目录在 `PATH` 中 |
+| `jpackage` 报 WiX 相关错误 | 安装 WiX Toolset **3.x**（jpackage 17 不支持 WiX 4/5），并确保 `candle.exe` / `light.exe` 所在目录在 `PATH` 中 |
 | 系统托盘气泡不显示 | Windows“专注助手 / 请勿打扰”会拦截通知，关闭后即可看到 |
 | 关闭窗口后程序仍在运行 | 默认行为是最小化到系统托盘；可在“设置 → 关闭窗口时”改为“直接退出应用” |

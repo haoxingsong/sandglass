@@ -2,6 +2,7 @@ package io.github.haoxingsong.sandglass;
 
 import io.github.haoxingsong.sandglass.ui.MainView;
 import io.github.haoxingsong.sandglass.ui.ThemeManager;
+import io.github.haoxingsong.sandglass.ui.WindowChrome;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Rectangle2D;
@@ -43,6 +44,7 @@ public final class SandglassApp extends Application {
         primaryStage.setMinWidth(880);
         primaryStage.setMinHeight(560);
         primaryStage.show();
+        WindowChrome.apply(primaryStage, view.theme());
     }
 
     private static String resource(String path) {

@@ -362,6 +362,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         if (getScene() != null) {
             ThemeManager.apply(getScene(), theme);
         }
+        WindowChrome.apply(stage, theme);
         themeButton.setGraphic(Icons.of(theme == Theme.DARK ? Icons.MOON : Icons.SUN, 17));
         settings = settings.withTheme(theme);
         persist();
