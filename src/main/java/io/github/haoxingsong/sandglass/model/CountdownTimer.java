@@ -39,6 +39,30 @@ public final class CountdownTimer {
         this.nanoClock = nanoClock;
     }
 
+    /**
+     * 从持久化记录恢复：运行中的倒计时恢复为暂停态并保留剩余时间。
+     */
+    public static CountdownTimer restored(String id, String name, long totalMillis, long remainingMillis,
+                                          String savedState, LongSupplier nanoClock) {
+        CountdownTimer timer = new CountdownTimer(id, name, totalMillis, remainingMillis, nanoClock);
+        TimerState state;
+        try {
+            state = savedState == null ? TimerState.IDLE : TimerState.valueOf(savedState);
+        } catch (IllegalArgumentException exception) {
+            state = TimerState.IDLE;
+        }
+        switch (state) {
+            case RUNNING, PAUSED -> timer.state =
+                    timer.remainingMillis <= 0 ? TimerState.FINISHED : TimerState.PAUSED;
+            case FINISHED -> {
+                timer.remainingMillis = 0;
+                timer.state = TimerState.FINISHED;
+            }
+            case IDLE -> timer.remainingMillis = totalMillis;
+        }
+        return timer;
+    }
+
     public String id() {
         return id;
     }

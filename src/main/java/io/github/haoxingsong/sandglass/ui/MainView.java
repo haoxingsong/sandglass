@@ -1,9 +1,16 @@
 package io.github.haoxingsong.sandglass.ui;
 
+import io.github.haoxingsong.sandglass.model.AppData;
+import io.github.haoxingsong.sandglass.model.AppSettings;
 import io.github.haoxingsong.sandglass.model.CountdownTimer;
 import io.github.haoxingsong.sandglass.model.Theme;
+import io.github.haoxingsong.sandglass.model.TimerRecord;
 import io.github.haoxingsong.sandglass.model.TimerState;
+import io.github.haoxingsong.sandglass.service.StorageService;
 import io.github.haoxingsong.sandglass.service.TimerEngine;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -19,7 +26,9 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,6 +44,9 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
 
     private final Stage stage;
     private final TimerEngine engine;
+    private final StorageService storage;
+    private final AppData loadedData;
+    private final Timeline autoSave;
     private final FlowPane grid = new FlowPane();
     private final ScrollPane scroll;
     private final EmptyState emptyState;
@@ -43,12 +55,19 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     private final Map<String, TimerCard> cards = new LinkedHashMap<>();
     private final List<CountdownTimer> timers = new ArrayList<>();
 
+    private AppSettings settings;
     private Theme theme = Theme.DARK;
     private Button themeButton;
 
     public MainView(Stage stage) {
         this.stage = stage;
+        this.storage = StorageService.createDefault();
+        this.loadedData = storage.load();
+        this.settings = loadedData.settings();
+        this.theme = settings.theme();
         this.engine = new TimerEngine(Platform::runLater);
+        this.autoSave = new Timeline(new KeyFrame(Duration.seconds(5), event -> scheduleAutoSave()));
+        this.autoSave.setCycleCount(Animation.INDEFINITE);
 
         getStyleClass().add("app-root");
 
@@ -86,6 +105,8 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
             }
         });
         engine.start();
+        restoreTimers();
+        autoSave.play();
 
         refreshStats();
         refreshEmptyState();
@@ -111,7 +132,8 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        themeButton = UiSupport.iconButton(Icons.MOON, "切换深浅主题", this::toggleTheme);
+        themeButton = UiSupport.iconButton(theme == Theme.DARK ? Icons.MOON : Icons.SUN,
+                "切换深浅主题", this::toggleTheme);
         Button settings = UiSupport.iconButton(Icons.SETTINGS, "设置", this::requestSettings);
 
         Button create = new Button("新建倒计时", Icons.of(Icons.PLUS, 16));
@@ -144,8 +166,10 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     }
 
     private void requestCreate() {
-        TimerEditorDialog.show(stage, theme, null, (name, millis) ->
-                addTimer(new CountdownTimer(UUID.randomUUID().toString(), name, millis, System::nanoTime)));
+        TimerEditorDialog.show(stage, theme, null, (name, millis) -> {
+            addTimer(new CountdownTimer(UUID.randomUUID().toString(), name, millis, System::nanoTime));
+            persist();
+        });
     }
 
     private void addTimer(CountdownTimer timer) {
@@ -156,6 +180,17 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         grid.getChildren().add(card);
         refreshEmptyState();
         refreshStats();
+    }
+
+    private void restoreTimers() {
+        for (TimerRecord record : loadedData.timers()) {
+            try {
+                addTimer(CountdownTimer.restored(record.id(), record.name(), record.totalMillis(),
+                        record.remainingMillis(), record.state(), System::nanoTime));
+            } catch (RuntimeException exception) {
+                System.err.println("[Sandglass] 忽略无法恢复的倒计时: " + exception.getMessage());
+            }
+        }
     }
 
     private void updateCard(CountdownTimer timer) {
@@ -175,6 +210,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         }
         card.refreshAll();
         refreshStats();
+        persist();
     }
 
     @Override
@@ -182,6 +218,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         card.timer().reset();
         card.refreshAll();
         refreshStats();
+        persist();
     }
 
     @Override
@@ -191,6 +228,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
             timer.applyEdit(name, millis);
             card.refreshAll();
             refreshStats();
+            persist();
         });
     }
 
@@ -206,19 +244,43 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
                     grid.getChildren().remove(card);
                     refreshEmptyState();
                     refreshStats();
+                    persist();
                 });
     }
 
     private void toggleTheme() {
         theme = theme.toggled();
+        settings = settings.withTheme(theme);
         if (getScene() != null) {
             ThemeManager.apply(getScene(), theme);
         }
         themeButton.setGraphic(Icons.of(theme == Theme.DARK ? Icons.MOON : Icons.SUN, 17));
+        persist();
     }
 
     private void requestSettings() {
         // 设置面板在 M5 实现
+    }
+
+    private void scheduleAutoSave() {
+        boolean running = timers.stream().anyMatch(timer -> timer.state() == TimerState.RUNNING);
+        if (running) {
+            persist();
+        }
+    }
+
+    private void persist() {
+        List<TimerRecord> records = new ArrayList<>(timers.size());
+        for (CountdownTimer timer : timers) {
+            records.add(new TimerRecord(timer.id(), timer.name(), timer.totalMillis(),
+                    timer.remainingMillis(), timer.state().name()));
+        }
+        AppData data = new AppData(AppData.CURRENT_VERSION, settings, records);
+        try {
+            storage.save(data);
+        } catch (IOException exception) {
+            System.err.println("[Sandglass] 保存数据失败: " + exception.getMessage());
+        }
     }
 
     private void refreshStats() {
@@ -237,7 +299,13 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     }
 
     public void dispose() {
+        autoSave.stop();
+        persist();
         engine.close();
+    }
+
+    public Theme theme() {
+        return theme;
     }
 
     public Stage stage() {

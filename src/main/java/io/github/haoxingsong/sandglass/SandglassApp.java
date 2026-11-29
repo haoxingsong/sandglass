@@ -1,6 +1,5 @@
 package io.github.haoxingsong.sandglass;
 
-import io.github.haoxingsong.sandglass.model.Theme;
 import io.github.haoxingsong.sandglass.ui.MainView;
 import io.github.haoxingsong.sandglass.ui.ThemeManager;
 import javafx.application.Application;
@@ -29,7 +28,7 @@ public final class SandglassApp extends Application {
         double width = Math.min(1180, Math.max(900, visual.getWidth() - 80));
         double height = Math.min(780, Math.max(560, visual.getHeight() - 80));
         Scene scene = new Scene(view, width, height);
-        ThemeManager.apply(scene, Theme.DARK);
+        ThemeManager.apply(scene, view.theme());
 
         primaryStage.setScene(scene);
         primaryStage.setTitle("Sandglass · 时之砂");
