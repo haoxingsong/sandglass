@@ -1,0 +1,35 @@
+/* Sandglass · 深色主题（默认） */
+
+.root {
+    -sand-bg: #0D0F14;
+    -sand-bg-glow: #171C26;
+
+    -sand-surface: #15191F;
+    -sand-surface-2: #1C2129;
+    -sand-input: #101319;
+
+    -sand-border: rgba(255, 255, 255, 0.075);
+    -sand-border-strong: rgba(255, 255, 255, 0.16);
+
+    -sand-text: #ECEEF2;
+    -sand-text-dim: #98A1AD;
+    -sand-text-faint: #5D6673;
+
+    -sand-accent: #E7B36A;
+    -sand-accent-2: #D0913E;
+    -sand-accent-hover: #F2C47F;
+    -sand-accent-soft: rgba(231, 179, 106, 0.14);
+    -sand-accent-glow: rgba(231, 179, 106, 0.22);
+    -sand-on-accent: #1F1707;
+
+    -sand-danger: #E4796F;
+    -sand-danger-soft: rgba(228, 121, 111, 0.14);
+
+    -sand-hover: rgba(255, 255, 255, 0.055);
+    -sand-hover-strong: rgba(255, 255, 255, 0.09);
+    -sand-track: rgba(255, 255, 255, 0.08);
+    -sand-chip: rgba(255, 255, 255, 0.055);
+    -sand-scroll-thumb: rgba(255, 255, 255, 0.14);
+    -sand-shadow: rgba(0, 0, 0, 0.5);
+    -sand-overlay: rgba(0, 0, 0, 0.5);
+}

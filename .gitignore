@@ -1,0 +1,26 @@
+# Build output
+target/
+out/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs / local scratch
+*.log
+hs_err_pid*
+replay_pid*
+
+# Local runtime data (should live in %APPDATA%/Sandglass, never in the repo)
+data/
+*.tmp

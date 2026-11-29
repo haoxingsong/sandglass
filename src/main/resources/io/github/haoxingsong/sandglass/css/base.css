@@ -1,0 +1,166 @@
+/* ============================================================
+   Sandglass · 基础组件样式（与主题解耦）
+   主题颜色变量定义在 theme-dark.css / theme-light.css
+   ============================================================ */
+
+.root {
+    -fx-font-family: "Microsoft YaHei UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: -sand-text;
+}
+
+.app-root {
+    -fx-background-color: radial-gradient(center 82% 0%, radius 92%, -sand-bg-glow, -sand-bg 62%);
+}
+
+/* ---------- 头部 ---------- */
+.app-header {
+    -fx-padding: 24 34 10 34;
+    -fx-alignment: center-left;
+}
+
+.brand-mark {
+    -fx-effect: dropshadow(gaussian, -sand-shadow, 14, 0.22, 0, 5);
+}
+
+.brand-title {
+    -fx-font-size: 21px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sand-text;
+}
+
+.brand-sub {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -sand-text-faint;
+}
+
+/* ---------- 按钮 ---------- */
+.button {
+    -fx-background-insets: 0;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+    -fx-focus-traversable: false;
+}
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+    -fx-background-radius: 10;
+}
+
+.icon-button:hover {
+    -fx-background-color: -sand-hover;
+}
+
+.icon-button:pressed {
+    -fx-background-color: -sand-hover-strong;
+}
+
+.svg-icon {
+    -fx-fill: -sand-text-dim;
+}
+
+.icon-button:hover .svg-icon {
+    -fx-fill: -sand-text;
+}
+
+.primary-button {
+    -fx-background-color: linear-gradient(to bottom right, -sand-accent, -sand-accent-2);
+    -fx-text-fill: -sand-on-accent;
+    -fx-font-weight: bold;
+    -fx-font-size: 12.5px;
+    -fx-padding: 9 16 9 14;
+    -fx-background-radius: 11;
+    -fx-graphic-text-gap: 6;
+    -fx-effect: dropshadow(gaussian, -sand-accent-glow, 18, 0.1, 0, 5);
+}
+
+.primary-button:hover {
+    -fx-background-color: linear-gradient(to bottom right, -sand-accent-hover, -sand-accent);
+}
+
+.primary-button .svg-icon {
+    -fx-fill: -sand-on-accent;
+}
+
+/* ---------- 内容区 ---------- */
+.content-scroll {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.content-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.content-scroll .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10;
+    -fx-padding: 2;
+}
+
+.content-scroll .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.content-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: -sand-scroll-thumb;
+    -fx-background-radius: 10;
+}
+
+.content-scroll .scroll-bar .increment-button,
+.content-scroll .scroll-bar .decrement-button {
+    -fx-opacity: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- 空状态 ---------- */
+.empty-state {
+    -fx-padding: 24;
+}
+
+.empty-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -sand-text;
+}
+
+.empty-hint {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: -sand-text-dim;
+}
+
+.empty-halo {
+    -fx-fill: radial-gradient(center 50% 50%, radius 50%, -sand-accent-soft, transparent);
+}
+
+.empty-frame {
+    -fx-fill: -sand-text-faint;
+}
+
+.empty-sand {
+    -fx-fill: -sand-accent;
+    -fx-opacity: 0.9;
+}
+
+.empty-sand-dim {
+    -fx-fill: -sand-accent;
+    -fx-opacity: 0.45;
+}
+
+.empty-stream {
+    -fx-fill: -sand-accent;
+    -fx-opacity: 0.7;
+}
+
+/* ---------- 底栏 ---------- */
+.app-footer {
+    -fx-padding: 6 34 18 34;
+    -fx-alignment: center-left;
+}
+
+.footer-text {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -sand-text-faint;
+}
