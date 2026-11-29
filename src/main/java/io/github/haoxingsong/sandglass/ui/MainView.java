@@ -12,8 +12,12 @@ import io.github.haoxingsong.sandglass.service.SoundService;
 import io.github.haoxingsong.sandglass.service.StorageService;
 import io.github.haoxingsong.sandglass.service.TimerEngine;
 import io.github.haoxingsong.sandglass.service.TrayService;
+import io.github.haoxingsong.sandglass.update.UpdateInfo;
+import io.github.haoxingsong.sandglass.update.UpdateService;
+import io.github.haoxingsong.sandglass.util.AppVersion;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -38,6 +42,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -53,6 +58,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     private final SoundLibrary soundLibrary;
     private final SoundService soundService;
     private final TrayService trayService;
+    private final UpdateService updateService = new UpdateService(AppVersion.VERSION);
     private final AppData loadedData;
     private final Timeline autoSave;
     private final FlowPane grid = new FlowPane();
@@ -71,6 +77,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     private Button themeButton;
     private FocusView focusView;
     private CountdownTimer focusedTimer;
+    private boolean checkingUpdate;
 
     public MainView(Stage stage) {
         this.stage = stage;
@@ -146,6 +153,47 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
 
         refreshStats();
         refreshEmptyState();
+
+        PauseTransition updateDelay = new PauseTransition(Duration.seconds(2.5));
+        updateDelay.setOnFinished(event -> checkForUpdates(false));
+        updateDelay.play();
+    }
+
+    /**
+     * 检查 GitHub 上的最新版本；manual 为 true 时在无更新/失败时给出提示。
+     */
+    private void checkForUpdates(boolean manual) {
+        if (checkingUpdate) {
+            return;
+        }
+        checkingUpdate = true;
+
+        Thread worker = new Thread(() -> {
+            Optional<UpdateInfo> found;
+            try {
+                found = updateService.check();
+            } catch (Exception exception) {
+                Platform.runLater(() -> {
+                    checkingUpdate = false;
+                    if (manual) {
+                        MessageDialog.show(stage, theme, "检查更新",
+                                "检查更新失败：" + exception.getMessage());
+                    }
+                });
+                return;
+            }
+            Platform.runLater(() -> {
+                checkingUpdate = false;
+                if (found.isPresent()) {
+                    UpdateDialog.show(stage, theme, updateService, found.get());
+                } else if (manual) {
+                    MessageDialog.show(stage, theme, "检查更新",
+                            "当前已是最新版本（" + AppVersion.VERSION + "）。");
+                }
+            });
+        }, "sandglass-update-check");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private Node buildHeader() {
@@ -462,6 +510,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
                     persist();
                 },
                 this::persist,
+                () -> checkForUpdates(true),
                 storage.dataDir().toString());
     }
 

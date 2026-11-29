@@ -42,7 +42,7 @@ public final class HourglassView extends Pane {
     private Color glassFill;
     private Color highlight;
 
-    private Paint sandGradient;
+    private Paint pileGradient;
     private Paint sandSurfacePaint;
     private Paint capPaint;
     private Paint rivetPaint;
@@ -135,10 +135,10 @@ public final class HourglassView extends Pane {
             glowPaint = glow(Color.web("#C98833", 0.16), Color.web("#C98833", 0.05));
         }
 
-        sandGradient = new LinearGradient(0, 26, 0, 296, false, CycleMethod.NO_CYCLE,
-                new Stop(0, sandLight),
-                new Stop(0.45, sand),
-                new Stop(1, sandDark));
+        // 上下两堆沙各自使用同一套低对比渐变（按自身高度铺满），保证颜色一致
+        pileGradient = new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
+                new Stop(0, sand.interpolate(Color.WHITE, 0.18)),
+                new Stop(1, sand));
 
         sandSurfacePaint = new LinearGradient(0, 0, 0, 1, true, CycleMethod.NO_CYCLE,
                 new Stop(0, sandLight.deriveColor(0, 1, 1.06, 0.55)),
@@ -257,7 +257,7 @@ public final class HourglassView extends Pane {
         gc.save();
         traceGlass(gc);
         gc.clip();
-        gc.setFill(sandGradient);
+        gc.setFill(pileGradient);
         gc.fillRect(40, topSurface, 180, 160 - topSurface);
         gc.fillRect(40, bottomSurface, 180, 300 - bottomSurface);
         gc.setFill(sandSurfacePaint);

@@ -36,7 +36,7 @@ mvn clean package
 ```powershell
 jpackage --type app-image `
   --name Sandglass `
-  --app-version 1.1.2 `
+  --app-version 1.1.3 `
   --input target\app `
   --main-jar sandglass.jar `
   --main-class io.github.haoxingsong.sandglass.Launcher `
@@ -90,7 +90,7 @@ $env:PATH = "$dest;$env:PATH"
 ```powershell
 jpackage --type msi `
   --name Sandglass `
-  --app-version 1.1.2 `
+  --app-version 1.1.3 `
   --vendor "haoxingsong" `
   --description "Sandglass 时之砂 - 现代 JavaFX 桌面倒计时应用" `
   --input target\app `
@@ -106,8 +106,8 @@ jpackage --type msi `
   --win-menu-group Sandglass
 ```
 
-> **已验证**：本机构建产出 `target/installer/Sandglass-1.1.2.msi`（约 39 MB），
-> 通过 Windows Installer 读取到 `ProductName = Sandglass`、`ProductVersion = 1.1.2`。
+> **已验证**：本机构建产出 `target/installer/Sandglass-1.1.3.msi`（约 39 MB），
+> 通过 Windows Installer 读取到 `ProductName = Sandglass`、`ProductVersion = 1.1.3`。
 > 安装包未做代码签名，Windows SmartScreen 可能提示“未知发布者”。
 > 绿色版 `target/dist/Sandglass/Sandglass.exe` 同样已验证可启动、加载持久化数据并显示托盘图标。
 

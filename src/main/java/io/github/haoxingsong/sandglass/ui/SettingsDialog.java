@@ -7,6 +7,7 @@ import io.github.haoxingsong.sandglass.model.Theme;
 import io.github.haoxingsong.sandglass.service.BuiltinSound;
 import io.github.haoxingsong.sandglass.service.SoundLibrary;
 import io.github.haoxingsong.sandglass.service.SoundService;
+import io.github.haoxingsong.sandglass.util.AppVersion;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -37,7 +38,7 @@ public final class SettingsDialog {
     public static void show(Stage owner, Theme theme, AppSettings settings, SoundLibrary library,
                             SoundService soundService, Consumer<String> errorHandler,
                             Consumer<Theme> onThemeChanged, Consumer<CloseBehavior> onBehaviorChanged,
-                            Runnable onSoundsChanged, String dataPath) {
+                            Runnable onSoundsChanged, Runnable onCheckUpdates, String dataPath) {
         ModalDialog dialog = new ModalDialog(owner, theme, "设置", 560);
         Theme[] currentTheme = {theme};
         Supplier<Theme> themeSupplier = () -> currentTheme[0];
@@ -79,8 +80,19 @@ public final class SettingsDialog {
         SoundSettingsPane soundPane = new SoundSettingsPane(dialog, library, soundService,
                 errorHandler, themeSupplier, onSoundsChanged);
 
-        Label about = new Label("Sandglass 1.1.2 · MIT License");
+        Label about = new Label("Sandglass " + AppVersion.VERSION + " · MIT License");
         about.getStyleClass().add("setting-hint");
+
+        Button checkUpdates = new Button("检查更新");
+        checkUpdates.getStyleClass().add("ghost-button");
+        checkUpdates.setOnAction(event -> {
+            dialog.close();
+            onCheckUpdates.run();
+        });
+
+        HBox aboutRow = new HBox(12, about, checkUpdates);
+        aboutRow.setAlignment(Pos.CENTER_LEFT);
+
         Label dataLabel = new Label("数据目录：" + dataPath);
         dataLabel.getStyleClass().add("setting-hint");
         dataLabel.setWrapText(true);
@@ -89,7 +101,7 @@ public final class SettingsDialog {
                 section("外观", themeRow),
                 section("关闭窗口时", behaviorBox),
                 section("提示音", soundPane),
-                section("关于", new VBox(5, about, dataLabel)));
+                section("关于", new VBox(8, aboutRow, dataLabel)));
         dialog.setBody(content);
 
         Button done = new Button("完成");
