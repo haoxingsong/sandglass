@@ -36,13 +36,13 @@ mvn clean package
 ```powershell
 jpackage --type app-image `
   --name Sandglass `
-  --app-version 1.1.3 `
+  --app-version 1.1.4 `
   --input target\app `
   --main-jar sandglass.jar `
   --main-class io.github.haoxingsong.sandglass.Launcher `
   --dest target\dist `
   --icon src\main\resources\io\github\haoxingsong\sandglass\images\app.ico `
-  --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported `
+  --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported,java.net.http `
   --java-options "-Dfile.encoding=UTF-8"
 ```
 
@@ -65,7 +65,9 @@ target/dist/Sandglass/
 java.lang.NoClassDefFoundError: sun/misc/Unsafe
 ```
 
-其余模块用于 AWT 系统托盘（`java.desktop`）、日志（`java.logging`）和 XML（`java.xml`）。
+其余模块用于 AWT 系统托盘（`java.desktop`）、日志（`java.logging`）、XML（`java.xml`）和
+检查更新（`java.net.http`）。`java.net.http` 缺失时，启动阶段创建更新服务会抛
+`NoClassDefFoundError`，jpackage 启动器只显示一个 “Failed to launch JVM” 对话框。
 
 ## 3. 生成安装包（需要 WiX）
 
@@ -90,7 +92,7 @@ $env:PATH = "$dest;$env:PATH"
 ```powershell
 jpackage --type msi `
   --name Sandglass `
-  --app-version 1.1.3 `
+  --app-version 1.1.4 `
   --vendor "haoxingsong" `
   --description "Sandglass 时之砂 - 现代 JavaFX 桌面倒计时应用" `
   --input target\app `
@@ -98,7 +100,7 @@ jpackage --type msi `
   --main-class io.github.haoxingsong.sandglass.Launcher `
   --dest target\installer `
   --icon src\main\resources\io\github\haoxingsong\sandglass\images\app.ico `
-  --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported `
+  --add-modules java.base,java.desktop,java.logging,java.xml,java.prefs,jdk.unsupported,java.net.http `
   --java-options "-Dfile.encoding=UTF-8" `
   --win-dir-chooser `
   --win-shortcut `
@@ -106,8 +108,8 @@ jpackage --type msi `
   --win-menu-group Sandglass
 ```
 
-> **已验证**：本机构建产出 `target/installer/Sandglass-1.1.3.msi`（约 39 MB），
-> 通过 Windows Installer 读取到 `ProductName = Sandglass`、`ProductVersion = 1.1.3`。
+> **已验证**：本机构建产出 `target/installer/Sandglass-1.1.4.msi`（约 39 MB），
+> 通过 Windows Installer 读取到 `ProductName = Sandglass`、`ProductVersion = 1.1.4`。
 > 安装包未做代码签名，Windows SmartScreen 可能提示“未知发布者”。
 > 绿色版 `target/dist/Sandglass/Sandglass.exe` 同样已验证可启动、加载持久化数据并显示托盘图标。
 
@@ -134,6 +136,7 @@ jpackage --type msi `
 | --- | --- |
 | 启动报 `JavaFX runtime components are missing` | 确保 `--main-class` 使用 `Launcher`，且 `app/lib` 中包含 JavaFX 依赖 |
 | 启动报 `NoClassDefFoundError: sun/misc/Unsafe` | `--add-modules` 中补上 `jdk.unsupported` |
+| 双击 exe 只弹出 “Failed to launch JVM” | 运行时缺少应用用到的 JDK 模块（如更新功能需要 `java.net.http`），在 `--add-modules` 中补齐后重新打包 |
 | `jpackage` 报 WiX 相关错误 | 安装 WiX Toolset **3.x**（jpackage 17 不支持 WiX 4/5），并确保 `candle.exe` / `light.exe` 所在目录在 `PATH` 中 |
 | 系统托盘气泡不显示 | Windows“专注助手 / 请勿打扰”会拦截通知，关闭后即可看到 |
 | 关闭窗口后程序仍在运行 | 默认行为是最小化到系统托盘；可在“设置 → 关闭窗口时”改为“直接退出应用” |
