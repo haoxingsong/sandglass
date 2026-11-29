@@ -57,6 +57,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     private final Timeline autoSave;
     private final FlowPane grid = new FlowPane();
     private final ScrollPane scroll;
+    private final StackPane content = new StackPane();
     private final EmptyState emptyState;
     private final Label statsLabel = new Label();
     private final HBox ringingBar = new HBox(10);
@@ -68,6 +69,8 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     private AppSettings settings;
     private Theme theme = Theme.DARK;
     private Button themeButton;
+    private FocusView focusView;
+    private CountdownTimer focusedTimer;
 
     public MainView(Stage stage) {
         this.stage = stage;
@@ -100,7 +103,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
         emptyState = new EmptyState(this::requestCreate);
-        StackPane content = new StackPane(scroll, emptyState);
+        content.getChildren().addAll(scroll, emptyState);
         StackPane.setAlignment(emptyState, Pos.CENTER);
         emptyState.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
 
@@ -121,11 +124,17 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
             @Override
             public void onTick(CountdownTimer timer) {
                 updateCard(timer);
+                if (timer == focusedTimer && focusView != null) {
+                    focusView.refresh();
+                }
             }
 
             @Override
             public void onFinished(CountdownTimer timer) {
                 updateCard(timer);
+                if (timer == focusedTimer && focusView != null) {
+                    focusView.refresh();
+                }
                 refreshStats();
                 handleTimerFinished(timer);
             }
@@ -323,15 +332,89 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
 
     @Override
     public void edit(TimerCard card) {
-        CountdownTimer timer = card.timer();
+        requestEdit(card.timer());
+    }
+
+    private void requestEdit(CountdownTimer timer) {
         TimerEditorDialog.show(stage, theme, timer, soundLibrary, soundService, this::showSoundError,
                 (name, millis, soundId) -> {
                     timer.applyEdit(name, millis);
                     timer.setSoundId(soundId);
-                    card.refreshAll();
+                    TimerCard card = cards.get(timer.id());
+                    if (card != null) {
+                        card.refreshAll();
+                    }
+                    if (focusView != null) {
+                        focusView.refresh();
+                    }
                     refreshStats();
                     persist();
                 });
+    }
+
+    @Override
+    public void open(TimerCard card) {
+        openFocus(card.timer());
+    }
+
+    private void openFocus(CountdownTimer timer) {
+        closeFocus();
+        focusedTimer = timer;
+        focusView = new FocusView(timer, theme, new FocusView.Actions() {
+            @Override
+            public void back() {
+                closeFocus();
+            }
+
+            @Override
+            public void toggle() {
+                if (timer.state() == TimerState.RUNNING) {
+                    timer.pause();
+                } else {
+                    timer.start();
+                }
+                refreshCard(timer);
+                refreshStats();
+                persist();
+            }
+
+            @Override
+            public void reset() {
+                timer.reset();
+                refreshCard(timer);
+                refreshStats();
+                persist();
+            }
+
+            @Override
+            public void edit() {
+                requestEdit(timer);
+            }
+        });
+        scroll.setVisible(true);
+        scroll.setManaged(true);
+        setCenter(focusView);
+    }
+
+    private void closeFocus() {
+        if (focusView == null) {
+            return;
+        }
+        focusView.dispose();
+        focusView = null;
+        focusedTimer = null;
+        setCenter(content);
+        refreshEmptyState();
+    }
+
+    private void refreshCard(CountdownTimer timer) {
+        TimerCard card = cards.get(timer.id());
+        if (card != null) {
+            card.refreshAll();
+        }
+        if (focusView != null) {
+            focusView.refresh();
+        }
     }
 
     @Override
@@ -364,6 +447,9 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         }
         WindowChrome.apply(stage, theme);
         themeButton.setGraphic(Icons.of(theme == Theme.DARK ? Icons.MOON : Icons.SUN, 17));
+        if (focusView != null) {
+            focusView.setTheme(theme);
+        }
         settings = settings.withTheme(theme);
         persist();
     }
@@ -444,6 +530,9 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     public void dispose() {
         autoSave.stop();
         persist();
+        if (focusView != null) {
+            focusView.dispose();
+        }
         soundService.close();
         trayService.close();
         engine.close();

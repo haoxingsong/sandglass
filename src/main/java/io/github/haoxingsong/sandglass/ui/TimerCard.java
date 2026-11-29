@@ -10,9 +10,12 @@ import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
 import javafx.scene.control.OverrunStyle;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -22,6 +25,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Arc;
 import javafx.scene.shape.ArcType;
 import javafx.util.Duration;
+import javafx.event.EventTarget;
 
 import java.util.Locale;
 
@@ -39,6 +43,8 @@ public final class TimerCard extends StackPane {
         void edit(TimerCard card);
 
         void delete(TimerCard card);
+
+        void open(TimerCard card);
     }
 
     private static final double CARD_WIDTH = 300;
@@ -85,11 +91,30 @@ public final class TimerCard extends StackPane {
 
         getChildren().addAll(body, glow);
 
+        body.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && !isControl(event.getTarget())) {
+                actions.open(this);
+            }
+        });
+
         setOnMouseEntered(event -> animateHover(true));
         setOnMouseExited(event -> animateHover(false));
 
         refreshAll();
         playEntrance();
+    }
+
+    /** 判断点击是否落在按钮等交互控件上，避免打开详情页与按钮操作冲突。 */
+    private boolean isControl(EventTarget target) {
+        if (!(target instanceof Node node)) {
+            return false;
+        }
+        for (Node current = node; current != null && current != this; current = current.getParent()) {
+            if (current instanceof ButtonBase) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void playEntrance() {

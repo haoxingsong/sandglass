@@ -79,7 +79,7 @@ public final class SettingsDialog {
         SoundSettingsPane soundPane = new SoundSettingsPane(dialog, library, soundService,
                 errorHandler, themeSupplier, onSoundsChanged);
 
-        Label about = new Label("Sandglass 1.0.0 · MIT License");
+        Label about = new Label("Sandglass 1.1.0 · MIT License");
         about.getStyleClass().add("setting-hint");
         Label dataLabel = new Label("数据目录：" + dataPath);
         dataLabel.getStyleClass().add("setting-hint");
