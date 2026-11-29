@@ -3,6 +3,7 @@ package io.github.haoxingsong.sandglass.service;
 import io.github.haoxingsong.sandglass.model.AppData;
 import io.github.haoxingsong.sandglass.model.AppSettings;
 import io.github.haoxingsong.sandglass.model.CloseBehavior;
+import io.github.haoxingsong.sandglass.model.SoundRecord;
 import io.github.haoxingsong.sandglass.model.Theme;
 import io.github.haoxingsong.sandglass.model.TimerRecord;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,8 @@ class StorageServiceTest {
         StorageService storage = new StorageService(tempDir);
         AppData data = new AppData(AppData.CURRENT_VERSION,
                 new AppSettings(Theme.LIGHT, CloseBehavior.EXIT),
-                List.of(new TimerRecord("t1", "泡面", 180_000, 120_000, "PAUSED")));
+                List.of(new TimerRecord("t1", "泡面", 180_000, 120_000, "PAUSED", "builtin:pulse")),
+                List.of(new SoundRecord("file:1", "我的铃声", "abc.mp3")));
 
         storage.save(data);
         AppData loaded = storage.load();
@@ -42,6 +44,9 @@ class StorageServiceTest {
         assertEquals(180_000, record.totalMillis());
         assertEquals(120_000, record.remainingMillis());
         assertEquals("PAUSED", record.state());
+        assertEquals("builtin:pulse", record.soundId());
+        assertEquals(1, loaded.sounds().size());
+        assertEquals("abc.mp3", loaded.sounds().get(0).fileName());
     }
 
     @Test

@@ -20,12 +20,18 @@ public final class CountdownTimer {
     private long remainingMillis;
     private long deadlineNanos;
     private TimerState state = TimerState.IDLE;
+    private String soundId;
 
     public CountdownTimer(String id, String name, long totalMillis, LongSupplier nanoClock) {
-        this(id, name, totalMillis, totalMillis, nanoClock);
+        this(id, name, totalMillis, totalMillis, null, nanoClock);
     }
 
     public CountdownTimer(String id, String name, long totalMillis, long remainingMillis, LongSupplier nanoClock) {
+        this(id, name, totalMillis, remainingMillis, null, nanoClock);
+    }
+
+    public CountdownTimer(String id, String name, long totalMillis, long remainingMillis,
+                          String soundId, LongSupplier nanoClock) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("倒计时 id 不能为空");
         }
@@ -36,6 +42,7 @@ public final class CountdownTimer {
         this.name = name;
         this.totalMillis = totalMillis;
         this.remainingMillis = Math.min(Math.max(0, remainingMillis), totalMillis);
+        this.soundId = soundId;
         this.nanoClock = nanoClock;
     }
 
@@ -43,8 +50,8 @@ public final class CountdownTimer {
      * 从持久化记录恢复：运行中的倒计时恢复为暂停态并保留剩余时间。
      */
     public static CountdownTimer restored(String id, String name, long totalMillis, long remainingMillis,
-                                          String savedState, LongSupplier nanoClock) {
-        CountdownTimer timer = new CountdownTimer(id, name, totalMillis, remainingMillis, nanoClock);
+                                          String savedState, String soundId, LongSupplier nanoClock) {
+        CountdownTimer timer = new CountdownTimer(id, name, totalMillis, remainingMillis, soundId, nanoClock);
         TimerState state;
         try {
             state = savedState == null ? TimerState.IDLE : TimerState.valueOf(savedState);
@@ -77,6 +84,14 @@ public final class CountdownTimer {
 
     public synchronized TimerState state() {
         return state;
+    }
+
+    public synchronized String soundId() {
+        return soundId;
+    }
+
+    public synchronized void setSoundId(String soundId) {
+        this.soundId = soundId;
     }
 
     /**

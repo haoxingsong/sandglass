@@ -441,3 +441,84 @@
 .time-spinner .decrement-arrow {
     -fx-background-color: -sand-text-dim;
 }
+
+/* ============================================================
+   提示音选择 / 响铃条
+   ============================================================ */
+.combo-box {
+    -fx-background-color: -sand-input;
+    -fx-background-radius: 10;
+    -fx-border-color: -sand-border;
+    -fx-border-radius: 10;
+    -fx-padding: 2 4 2 4;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -sand-text;
+    -fx-padding: 5 8 5 8;
+    -fx-font-size: 12.5px;
+}
+
+.combo-box .arrow {
+    -fx-background-color: -sand-text-dim;
+}
+
+.combo-box .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -sand-surface-2;
+    -fx-border-color: -sand-border;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-effect: dropshadow(gaussian, -sand-shadow, 18, 0.2, 0, 6);
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -sand-text;
+    -fx-padding: 7 10 7 10;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: -sand-hover;
+}
+
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -sand-accent-soft;
+    -fx-text-fill: -sand-accent;
+}
+
+.ringing-bar {
+    -fx-background-color: -sand-accent-soft;
+    -fx-background-radius: 12;
+    -fx-border-color: -sand-accent-glow;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 9 12 9 14;
+}
+
+.ringing-text {
+    -fx-text-fill: -sand-accent;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+}
+
+.ringing-stop {
+    -fx-background-color: -sand-accent;
+    -fx-text-fill: -sand-on-accent;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12 6 12;
+    -fx-background-radius: 9;
+}
+
+.ringing-stop:hover {
+    -fx-background-color: -sand-accent-hover;
+}
+
+.ringing-bar .svg-icon {
+    -fx-fill: -sand-accent;
+}

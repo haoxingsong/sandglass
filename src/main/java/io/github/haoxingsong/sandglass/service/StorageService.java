@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.haoxingsong.sandglass.model.AppData;
 import io.github.haoxingsong.sandglass.model.AppSettings;
+import io.github.haoxingsong.sandglass.model.SoundRecord;
 import io.github.haoxingsong.sandglass.model.TimerRecord;
 
 import java.io.IOException;
@@ -118,9 +119,20 @@ public final class StorageService {
             }
             long remaining = Math.max(0, Math.min(record.remainingMillis(), record.totalMillis()));
             String state = record.state() == null ? "IDLE" : record.state();
-            timers.add(new TimerRecord(record.id(), record.name(), record.totalMillis(), remaining, state));
+            timers.add(new TimerRecord(record.id(), record.name(), record.totalMillis(),
+                    remaining, state, record.soundId()));
         }
-        return new AppData(AppData.CURRENT_VERSION, raw.settings(), timers);
+
+        List<SoundRecord> sounds = new ArrayList<>();
+        for (SoundRecord sound : raw.sounds()) {
+            if (sound != null && sound.id() != null && !sound.id().isBlank()
+                    && sound.fileName() != null && !sound.fileName().isBlank()) {
+                sounds.add(new SoundRecord(sound.id(), sound.name() == null ? "自定义提示音" : sound.name(),
+                        sound.fileName()));
+            }
+        }
+
+        return new AppData(AppData.CURRENT_VERSION, raw.settings(), timers, sounds);
     }
 
     private void backupBrokenFile() {

@@ -6,8 +6,11 @@ import io.github.haoxingsong.sandglass.model.CountdownTimer;
 import io.github.haoxingsong.sandglass.model.Theme;
 import io.github.haoxingsong.sandglass.model.TimerRecord;
 import io.github.haoxingsong.sandglass.model.TimerState;
+import io.github.haoxingsong.sandglass.service.SoundLibrary;
+import io.github.haoxingsong.sandglass.service.SoundService;
 import io.github.haoxingsong.sandglass.service.StorageService;
 import io.github.haoxingsong.sandglass.service.TimerEngine;
+import io.github.haoxingsong.sandglass.service.TrayService;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -29,6 +32,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -45,12 +49,17 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     private final Stage stage;
     private final TimerEngine engine;
     private final StorageService storage;
+    private final SoundLibrary soundLibrary;
+    private final SoundService soundService;
+    private final TrayService trayService;
     private final AppData loadedData;
     private final Timeline autoSave;
     private final FlowPane grid = new FlowPane();
     private final ScrollPane scroll;
     private final EmptyState emptyState;
     private final Label statsLabel = new Label();
+    private final HBox ringingBar = new HBox(10);
+    private final Label ringingLabel = new Label();
 
     private final Map<String, TimerCard> cards = new LinkedHashMap<>();
     private final List<CountdownTimer> timers = new ArrayList<>();
@@ -68,6 +77,12 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         this.engine = new TimerEngine(Platform::runLater);
         this.autoSave = new Timeline(new KeyFrame(Duration.seconds(5), event -> scheduleAutoSave()));
         this.autoSave.setCycleCount(Animation.INDEFINITE);
+        this.soundLibrary = new SoundLibrary(storage, loadedData.sounds());
+        this.soundService = new SoundService(message ->
+                Platform.runLater(() -> MessageDialog.show(stage, theme, "提示音", message)));
+        this.trayService = new TrayService(
+                () -> Platform.runLater(this::showWindow),
+                () -> Platform.runLater(Platform::exit));
 
         getStyleClass().add("app-root");
 
@@ -90,7 +105,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
 
         setTop(buildHeader());
         setCenter(content);
-        setBottom(buildFooter());
+        setBottom(buildBottom());
 
         engine.addListener(new TimerEngine.Listener() {
             @Override
@@ -102,11 +117,13 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
             public void onFinished(CountdownTimer timer) {
                 updateCard(timer);
                 refreshStats();
+                handleTimerFinished(timer);
             }
         });
         engine.start();
         restoreTimers();
         autoSave.play();
+        trayService.install();
 
         refreshStats();
         refreshEmptyState();
@@ -165,11 +182,84 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         return footer;
     }
 
+    private Node buildBottom() {
+        ringingBar.getStyleClass().add("ringing-bar");
+        ringingBar.setAlignment(Pos.CENTER_LEFT);
+
+        Node icon = Icons.of(Icons.VOLUME, 16);
+        ringingLabel.getStyleClass().add("ringing-text");
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        Button stopButton = new Button("停止响铃");
+        stopButton.getStyleClass().add("ringing-stop");
+        stopButton.setFocusTraversable(false);
+        stopButton.setOnAction(event -> stopRinging());
+
+        ringingBar.getChildren().setAll(icon, ringingLabel, spacer, stopButton);
+        ringingBar.setVisible(false);
+        ringingBar.setManaged(false);
+
+        HBox wrapper = new HBox(ringingBar);
+        wrapper.setPadding(new Insets(0, 34, 2, 34));
+        HBox.setHgrow(ringingBar, Priority.ALWAYS);
+
+        VBox bottom = new VBox(wrapper, buildFooter());
+        return bottom;
+    }
+
+    private void handleTimerFinished(CountdownTimer timer) {
+        URL url = soundLibrary.resolveUrl(timer.soundId());
+        boolean started = soundService.play(url, this::hideRingingBar);
+        if (started) {
+            ringingLabel.setText("正在响铃 · " + timer.name());
+            setRingingBarVisible(true);
+        }
+        if (!isWindowFocused()) {
+            trayService.notifyFinished(timer.name());
+        }
+        persist();
+    }
+
+    private void setRingingBarVisible(boolean visible) {
+        ringingBar.setVisible(visible);
+        ringingBar.setManaged(visible);
+    }
+
+    private void hideRingingBar() {
+        setRingingBarVisible(false);
+    }
+
+    private void stopRinging() {
+        soundService.stop();
+        hideRingingBar();
+    }
+
+    private boolean isWindowFocused() {
+        return stage.isShowing() && stage.isFocused() && !stage.isIconified();
+    }
+
+    private void showWindow() {
+        if (!stage.isShowing()) {
+            stage.show();
+        }
+        stage.setIconified(false);
+        stage.toFront();
+        stage.requestFocus();
+    }
+
+    private void showSoundError(String message) {
+        MessageDialog.show(stage, theme, "提示音", message);
+    }
+
     private void requestCreate() {
-        TimerEditorDialog.show(stage, theme, null, (name, millis) -> {
-            addTimer(new CountdownTimer(UUID.randomUUID().toString(), name, millis, System::nanoTime));
-            persist();
-        });
+        TimerEditorDialog.show(stage, theme, null, soundLibrary, soundService, this::showSoundError,
+                (name, millis, soundId) -> {
+                    addTimer(new CountdownTimer(UUID.randomUUID().toString(), name, millis, millis,
+                            soundId, System::nanoTime));
+                    persist();
+                });
     }
 
     private void addTimer(CountdownTimer timer) {
@@ -186,7 +276,7 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         for (TimerRecord record : loadedData.timers()) {
             try {
                 addTimer(CountdownTimer.restored(record.id(), record.name(), record.totalMillis(),
-                        record.remainingMillis(), record.state(), System::nanoTime));
+                        record.remainingMillis(), record.state(), record.soundId(), System::nanoTime));
             } catch (RuntimeException exception) {
                 System.err.println("[Sandglass] 忽略无法恢复的倒计时: " + exception.getMessage());
             }
@@ -224,12 +314,14 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     @Override
     public void edit(TimerCard card) {
         CountdownTimer timer = card.timer();
-        TimerEditorDialog.show(stage, theme, timer, (name, millis) -> {
-            timer.applyEdit(name, millis);
-            card.refreshAll();
-            refreshStats();
-            persist();
-        });
+        TimerEditorDialog.show(stage, theme, timer, soundLibrary, soundService, this::showSoundError,
+                (name, millis, soundId) -> {
+                    timer.applyEdit(name, millis);
+                    timer.setSoundId(soundId);
+                    card.refreshAll();
+                    refreshStats();
+                    persist();
+                });
     }
 
     @Override
@@ -273,9 +365,10 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
         List<TimerRecord> records = new ArrayList<>(timers.size());
         for (CountdownTimer timer : timers) {
             records.add(new TimerRecord(timer.id(), timer.name(), timer.totalMillis(),
-                    timer.remainingMillis(), timer.state().name()));
+                    timer.remainingMillis(), timer.state().name(), timer.soundId()));
         }
-        AppData data = new AppData(AppData.CURRENT_VERSION, settings, records);
+        AppData data = new AppData(AppData.CURRENT_VERSION, settings, records,
+                soundLibrary.importedRecords());
         try {
             storage.save(data);
         } catch (IOException exception) {
@@ -301,6 +394,8 @@ public final class MainView extends BorderPane implements TimerCard.Actions {
     public void dispose() {
         autoSave.stop();
         persist();
+        soundService.close();
+        trayService.close();
         engine.close();
     }
 

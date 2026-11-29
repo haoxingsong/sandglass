@@ -144,37 +144,55 @@ class CountdownTimerTest {
 
     @Test
     void restoredRunningTimerBecomesPausedWithRemainingTime() {
-        CountdownTimer timer = CountdownTimer.restored("r1", "恢复", 60_000, 42_000, "RUNNING", nanos::get);
+        CountdownTimer timer = CountdownTimer.restored("r1", "恢复", 60_000, 42_000, "RUNNING",
+                "builtin:pulse", nanos::get);
         assertEquals(TimerState.PAUSED, timer.state());
         assertEquals(42_000, timer.remainingMillis());
         assertEquals(60_000, timer.totalMillis());
+        assertEquals("builtin:pulse", timer.soundId());
     }
 
     @Test
     void restoredPausedTimerKeepsRemainingTime() {
-        CountdownTimer timer = CountdownTimer.restored("r2", "恢复", 60_000, 15_000, "PAUSED", nanos::get);
+        CountdownTimer timer = CountdownTimer.restored("r2", "恢复", 60_000, 15_000, "PAUSED",
+                null, nanos::get);
         assertEquals(TimerState.PAUSED, timer.state());
         assertEquals(15_000, timer.remainingMillis());
     }
 
     @Test
     void restoredIdleTimerStartsWithFullDuration() {
-        CountdownTimer timer = CountdownTimer.restored("r3", "恢复", 60_000, 20_000, "IDLE", nanos::get);
+        CountdownTimer timer = CountdownTimer.restored("r3", "恢复", 60_000, 20_000, "IDLE",
+                null, nanos::get);
         assertEquals(TimerState.IDLE, timer.state());
         assertEquals(60_000, timer.remainingMillis());
     }
 
     @Test
     void restoredFinishedTimerStaysFinished() {
-        CountdownTimer timer = CountdownTimer.restored("r4", "恢复", 60_000, 0, "FINISHED", nanos::get);
+        CountdownTimer timer = CountdownTimer.restored("r4", "恢复", 60_000, 0, "FINISHED",
+                null, nanos::get);
         assertEquals(TimerState.FINISHED, timer.state());
         assertEquals(0, timer.remainingMillis());
     }
 
     @Test
     void unknownSavedStateFallsBackToIdle() {
-        CountdownTimer timer = CountdownTimer.restored("r5", "恢复", 60_000, 30_000, "BROKEN", nanos::get);
+        CountdownTimer timer = CountdownTimer.restored("r5", "恢复", 60_000, 30_000, "BROKEN",
+                null, nanos::get);
         assertEquals(TimerState.IDLE, timer.state());
         assertEquals(60_000, timer.remainingMillis());
+    }
+
+    @Test
+    void soundSelectionCanBeChangedWithoutResettingTimer() {
+        CountdownTimer timer = timer(60);
+        timer.start();
+        advanceMillis(5_000);
+        timer.tick();
+
+        timer.setSoundId("builtin:pulse");
+        assertEquals("builtin:pulse", timer.soundId());
+        assertEquals(TimerState.RUNNING, timer.state());
     }
 }
